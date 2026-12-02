@@ -26,8 +26,13 @@ function cacheSet(map, key, val, max = 200) {
 /* ====================== YT-DLP HELPERS ====================== */
 function ytSearch(query, limit = 20) {
   return new Promise((resolve, reject) => {
-    const args = ["--flat-playlist", "--dump-json", "--no-warnings"];
-    if (fs.existsSync(cookiePath)) args.push("--cookies", cookiePath); // Tambah cookies kalau ada
+    const args = [
+      "--flat-playlist", 
+      "--dump-json", 
+      "--no-warnings",
+      "--remote-components", "ejs:github" // <-- Izinkan download solver
+    ];
+    if (fs.existsSync(cookiePath)) args.push("--cookies", cookiePath);
     args.push(`ytsearch${limit}:${query}`);
 
     const proc = spawn("/usr/local/bin/yt-dlp", args);
@@ -39,7 +44,7 @@ function ytSearch(query, limit = 20) {
     const timeout = setTimeout(() => {
       proc.kill("SIGKILL");
       reject(new Error("yt-dlp search timeout"));
-    }, 20000);
+    }, 30000); // Dinaikkan jadi 30 detik
 
     proc.on("close", (code) => {
       clearTimeout(timeout);
@@ -64,8 +69,15 @@ function ytSearch(query, limit = 20) {
 
 function ytStreamUrl(videoId) {
   return new Promise((resolve, reject) => {
-    const args = ["-f", "bestaudio[ext=m4a]/bestaudio", "-g", "--no-warnings", "--js-runtimes", "node" ];
-    if (fs.existsSync(cookiePath)) args.push("--cookies", cookiePath); // Tambah cookies kalau ada
+    const args = [
+      "-f", "bestaudio[ext=m4a]/bestaudio/best", // Format lebih fleksibel
+      "-g",
+      "--no-warnings",
+      "--js-runtimes", "deno",             // <-- Paksa pakai Deno
+      "--remote-components", "ejs:github", // <-- Ambil solver script
+      "--extractor-args", "youtube:player_client=web_safari" // Bypass limitasi
+    ];
+    if (fs.existsSync(cookiePath)) args.push("--cookies", cookiePath);
     args.push(`https://www.youtube.com/watch?v=${videoId}`);
 
     const proc = spawn("/usr/local/bin/yt-dlp", args);
@@ -77,7 +89,7 @@ function ytStreamUrl(videoId) {
     const timeout = setTimeout(() => {
       proc.kill("SIGKILL");
       reject(new Error("yt-dlp stream timeout"));
-    }, 20000);
+    }, 30000);
 
     proc.on("close", (code) => {
       clearTimeout(timeout);

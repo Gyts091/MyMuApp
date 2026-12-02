@@ -1,15 +1,23 @@
 FROM node:20-bookworm-slim
 
-# Install Python, FFmpeg, dan download yt-dlp langsung
+# 1. Install Python, FFmpeg, curl, unzip
 RUN apt-get update && apt-get install -y \
     python3 \
     python3-pip \
     ffmpeg \
     curl \
-    && curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp \
-    && chmod a+rx /usr/local/bin/yt-dlp \
+    unzip \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+
+# 2. Install Deno (JavaScript Runtime untuk yt-dlp)
+RUN curl -fsSL https://deno.land/install.sh | sh \
+    && mv /root/.deno/bin/deno /usr/local/bin/deno \
+    && chmod +x /usr/local/bin/deno
+
+# 3. Download yt-dlp versi paling baru
+RUN curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp \
+    && chmod a+rx /usr/local/bin/yt-dlp
 
 WORKDIR /app
 
