@@ -64,7 +64,7 @@ function ytSearch(query, limit = 20) {
 
 function ytStreamUrl(videoId) {
   return new Promise((resolve, reject) => {
-    const args = ["-f", "bestaudio[ext=m4a]/bestaudio", "-g", "--no-warnings"];
+    const args = ["-f", "bestaudio[ext=m4a]/bestaudio", "-g", "--no-warnings", "--js-runtimes", "node" ];
     if (fs.existsSync(cookiePath)) args.push("--cookies", cookiePath); // Tambah cookies kalau ada
     args.push(`https://www.youtube.com/watch?v=${videoId}`);
 
