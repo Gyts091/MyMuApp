@@ -70,12 +70,12 @@ function ytSearch(query, limit = 20) {
 function ytStreamUrl(videoId) {
   return new Promise((resolve, reject) => {
     const args = [
-      "-f", "bestaudio[ext=m4a]/bestaudio/best", // Format lebih fleksibel
+      "-f", "ba/b", // <-- Ambil Best Audio, atau Best (video+audio) kalau audio murni ga ada
       "-g",
       "--no-warnings",
-      "--js-runtimes", "deno",             // <-- Paksa pakai Deno
-      "--remote-components", "ejs:github", // <-- Ambil solver script
-      "--extractor-args", "youtube:player_client=web_safari" // Bypass limitasi
+      "--js-runtimes", "deno",             
+      "--remote-components", "ejs:github" 
+      // <-- BARIS web_safari KITA HAPUS
     ];
     if (fs.existsSync(cookiePath)) args.push("--cookies", cookiePath);
     args.push(`https://www.youtube.com/watch?v=${videoId}`);
@@ -89,19 +89,21 @@ function ytStreamUrl(videoId) {
     const timeout = setTimeout(() => {
       proc.kill("SIGKILL");
       reject(new Error("yt-dlp stream timeout"));
-    }, 30000);
+    }, 30000); // 30 detik
 
     proc.on("close", (code) => {
       clearTimeout(timeout);
       if (code !== 0) return reject(new Error(err.trim() || "yt-dlp failed"));
+      
+      // Ambil baris pertama (URL)
       const url = out.trim().split("\n")[0];
       if (!url) return reject(new Error("No stream URL"));
+      
       resolve(url);
     });
     proc.on("error", reject);
   });
 }
-
 /* ====================== /search ====================== */
 app.get("/search", async (req, res) => {
   const q = (req.query.q || "").trim();
