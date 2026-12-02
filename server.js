@@ -30,7 +30,7 @@ function ytSearch(query, limit = 20) {
     if (fs.existsSync(cookiePath)) args.push("--cookies", cookiePath); // Tambah cookies kalau ada
     args.push(`ytsearch${limit}:${query}`);
 
-    const proc = spawn("yt-dlp", args);
+    const proc = spawn("/usr/local/bin/yt-dlp", args);
 
     let out = "", err = "";
     proc.stdout.on("data", (d) => (out += d));
@@ -68,7 +68,7 @@ function ytStreamUrl(videoId) {
     if (fs.existsSync(cookiePath)) args.push("--cookies", cookiePath); // Tambah cookies kalau ada
     args.push(`https://www.youtube.com/watch?v=${videoId}`);
 
-    const proc = spawn("yt-dlp", args);
+    const proc = spawn("/usr/local/bin/yt-dlp", args);
 
     let out = "", err = "";
     proc.stdout.on("data", (d) => (out += d));
