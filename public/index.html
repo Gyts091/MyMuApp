@@ -1,83 +1,131 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+  <meta name="theme-color" content="#f5f3ff">
   <title>Mymu</title>
-
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="bg-blur" id="bgBlur"></div>
+<div class="bg-blobs" id="bgBlur"></div>
 
-<header>
-
-  <div>
-    <h1>Mymu 👾</h1>
-    <p>FREEMAN</p>
-  </div>
+<!-- BROWSE VIEW -->
+<main class="view active" id="viewBrowse">
+  <header>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+      <div>
+        <h1>Mymu 👾</h1>
+        <p>FREEMAN</p>
+      </div>
+      <button id="openFavBtn" class="fav-header-btn">❤️ Favorit</button>
+    </div>
+  </header>
 
   <div class="moods">
-    <button onclick="moodSearch('sad songs')">Sad</button>
-    <button onclick="moodSearch('night drive')">Night</button>
-    <button onclick="moodSearch('phonk')">Phonk</button>
-    <button onclick="moodSearch('anime')">Anime</button>
+    <button onclick="moodSearch('trending music 2024')">🔥 Trending</button>
+    <button onclick="moodSearch('pop hits')">✨ Pop</button>
+    <button onclick="moodSearch('chill playlist')">🌙 Chill</button>
+    <button onclick="moodSearch('indie music')">🎸 Indie</button>
   </div>
 
-</header>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Cari lagu, artis, atau mood...">
+    <button id="searchBtn">Cari</button>
+  </div>
 
-<div class="search-box">
-
-  <input
-    type="text"
-    id="searchInput"
-    placeholder="Search songs..."
-  >
-
-  <button id="searchBtn">Search</button>
-
-</div>
-
-<div id="queue"></div>
-
-<div id="songs"></div>
-
-<div class="lyrics" id="lyrics">
-  Lyrics will appear here...
-</div>
-
-<div class="player">
-
-  <img id="cover" src="">
-
-  <div class="player-info">
-
-    <h2 id="title">No song playing</h2>
-    <p id="artist">---</p>
-
-    <div class="progress">
-      <div id="progressBar"></div>
+  <div id="songs">
+    <div class="empty">
+      <span class="empty-emoji">🎵</span>
+      Cari lagu buat mulai dengerin
     </div>
-
-    <canvas id="visualizer"></canvas>
-
   </div>
+</main>
 
-  <div class="controls">
+<!-- FAVORITES VIEW -->
+<main class="view" id="viewFavorites">
+  <button class="back-btn" id="backFromFavBtn" aria-label="Kembali">←</button>
+  <h1 style="margin-bottom: 20px; font-size: 28px; font-weight: 800;">Lagu Favorit ❤️</h1>
+  <div id="favList" style="display: flex; flex-direction: column; gap: 12px;"></div>
+</main>
 
-    <button id="prevBtn">⏮</button>
-    <button id="playBtn">▶</button>
-    <button id="nextBtn">⏭</button>
-
+<!-- PLAYER VIEW -->
+<main class="view view-player" id="viewPlayer">
+  <button class="back-btn" id="backBtn" aria-label="Kembali">←</button>
+  
+  <div class="cover-wrap">
+    <img id="coverLg" alt="">
   </div>
+  
+  <canvas id="visualizer"></canvas>
+  
+  <div class="meta-lg">
+    <h1 id="titleLg">No song</h1>
+    <p id="artistLg">---</p>
+    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+      <button class="fav-btn" id="favBtnLg" title="Suka lagu ini" style="margin-top: 0;">🤍</button>
+      <button id="openLyricsBtn" class="fav-btn" title="Lihat Lirik" style="margin-top: 0; filter: none; font-size: 22px;">📜</button>
+    </div>
+  </div>
+  
+  <div class="progress-row-lg">
+    <span id="currentTimeLg">0:00</span>
+    <div class="progress-lg" id="progressContainer">
+      <div id="progressBarLg"></div>
+    </div>
+    <span id="durationLg">0:00</span>
+  </div>
+  
+  <div class="controls-lg">
+    <button class="ctrl-icon" id="shuffleBtn" title="Shuffle">🔀</button>
+    <button class="ctrl-icon" id="prevBtn" title="Previous">⏮</button>
+    <button class="play-btn-lg" id="playBtnLg" title="Play">▶</button>
+    <button class="ctrl-icon" id="nextBtn" title="Next">⏭</button>
+    <button class="ctrl-icon" id="repeatBtn" title="Repeat">🔁</button>
+  </div>
+  
+  <div class="volume-row">
+    <button id="muteBtn" class="vol-icon">🔊</button>
+    <input type="range" id="volumeSlider" min="0" max="100" value="100">
+  </div>
+  
+  <div class="upnext">
+    <h2>Up Next</h2>
+    <div id="upnextList"></div>
+  </div>
+</main>
 
+<!-- LYRICS VIEW -->
+<main class="view view-lyrics" id="viewLyrics">
+  <div class="lyrics-header">
+    <button class="back-btn" id="backFromLyricsBtn" style="margin-bottom: 0;">←</button>
+    <img id="coverLyrics" alt="">
+    <div class="lyrics-header-info">
+      <h2 id="titleLyrics">No song</h2>
+      <p id="artistLyrics">---</p>
+    </div>
+  </div>
+  <div class="lyrics-content" id="lyricsText">
+    Lirik bakal muncul di sini...
+  </div>
+</main>
+
+<!-- MINI BAR -->
+<div class="mini-bar hidden" id="miniBar">
+  <img id="cover" alt="">
+  <div class="mini-info">
+    <h4 id="title">No song playing</h4>
+    <p id="artist">---</p>
+  </div>
+  <button class="mini-btn fav-mini" id="favBtnMini">🤍</button>
+  <button class="mini-btn" id="miniPlay">▶</button>
+  <button class="mini-btn" id="miniNext">⏭</button>
 </div>
 
-<audio id="audio"></audio>
-
+<audio id="audio" crossorigin="anonymous"></audio>
 <script src="app.js"></script>
 </body>
 </html>
-
