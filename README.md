@@ -11,7 +11,7 @@ yt-dlp --version
 
              #-Installation-#
 Clone the repository:
-git clone https://github.com/imcasper019/MyMuApp.git
+git clone https://github.com/Gyts091/MyMuApp.git
 
 Enter the project directory:
 cd MyMuApp
