@@ -16,7 +16,7 @@ if (process.env.YT_COOKIES) {
 const searchCache = new Map();
 const streamCache = new Map();
 const SEARCH_TTL = 5 * 60 * 1000;
-const STREAM_TTL = 60 * 60 * 1000;
+const STREAM_TTL = 30 * 60 * 1000;
 
 function cacheSet(map, key, val, max = 200) {
   if (map.size >= max) map.delete(map.keys().next().value);
@@ -70,7 +70,7 @@ function ytSearch(query, limit = 20) {
 function ytStreamUrl(videoId) {
   return new Promise((resolve, reject) => {
     const args = [
-      "-f", "ba/b", // <-- Ambil Best Audio, atau Best (video+audio) kalau audio murni ga ada
+      "-f", "ba[abr<=128]/ba/b", // <-- Ambil Best Audio, atau Best (video+audio) kalau audio murni ga ada
       "-g",
       "--no-warnings",
       "--js-runtimes", "deno",             

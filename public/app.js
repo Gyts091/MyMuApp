@@ -408,6 +408,7 @@ muteBtn.onclick = () => {
   if (audio.muted || audio.volume === 0) {
     audio.muted = false;
     audio.volume = lastVolume || 1;
+    audio.preload = "auto"
     volumeSl.value = audio.volume * 100;
     muteBtn.innerText = "🔊";
   } else {
