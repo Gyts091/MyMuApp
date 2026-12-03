@@ -26,14 +26,20 @@ function cacheSet(map, key, val, max = 200) {
 /* ====================== YT-DLP HELPERS ====================== */
 function ytSearch(query, limit = 20) {
   return new Promise((resolve, reject) => {
+    // 1. Cek apakah user ngetik kata kunci album/playlist
+    const isAlbumSearch = /album|playlist|full|mix|compilation|nonstop|kumpulan/i.test(query);
+    
+    // Kalau nyari album, ambil lebih banyak data (30) buat cadangan. Kalau lagu biasa, ambil 20 aja.
+    const fetchLimit = isAlbumSearch ? 30 : 20; 
+
     const args = [
       "--flat-playlist", 
       "--dump-json", 
       "--no-warnings",
-      "--remote-components", "ejs:github" // <-- Izinkan download solver
+      "--remote-components", "ejs:github"
     ];
     if (fs.existsSync(cookiePath)) args.push("--cookies", cookiePath);
-    args.push(`ytsearch${limit}:${query}`);
+    args.push(`ytsearch${fetchLimit}:${query}`);
 
     const proc = spawn("/usr/local/bin/yt-dlp", args);
 
@@ -44,23 +50,34 @@ function ytSearch(query, limit = 20) {
     const timeout = setTimeout(() => {
       proc.kill("SIGKILL");
       reject(new Error("yt-dlp search timeout"));
-    }, 30000); // Dinaikkan jadi 30 detik
+    }, 30000);
 
     proc.on("close", (code) => {
       clearTimeout(timeout);
       if (code !== 0) return reject(new Error(err.trim() || "yt-dlp failed"));
+      
       try {
-        const results = out.trim().split("\n").filter(Boolean).map((line) => {
+        let results = out.trim().split("\n").filter(Boolean).map((line) => {
           const v = JSON.parse(line);
           return {
             title: v.title || "Unknown",
             artist: v.channel || v.uploader || "Unknown",
             thumbnail: v.thumbnails?.at(-1)?.url || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
             videoId: v.id,
-            duration: v.duration_string || "",
+            duration: v.duration || 0, // Ambil durasi dalam detik (angka)
+            duration_string: v.duration_string || "",
           };
         });
-        resolve(results);
+
+        // 2. FILTER DURASI
+        if (!isAlbumSearch) {
+          // Kalau nyari lagu biasa, buang video yang durasinya > 10 menit (600 detik)
+          results = results.filter(v => v.duration > 0 && v.duration < 600);
+        }
+
+        // 3. Batasi hasil akhir maksimal 20 item
+        resolve(results.slice(0, 20));
+        
       } catch (e) { reject(e); }
     });
     proc.on("error", reject);

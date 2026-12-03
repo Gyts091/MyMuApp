@@ -162,8 +162,8 @@ async function doSearch() {
       div.innerHTML = `
         <img src="${escapeHTML(safeUrl(song.thumbnail) || "")}" alt="" loading="lazy">
         <div class="meta">
-          <h3>${escapeHTML(song.title || "Unknown")}</h3>
-          <p>${escapeHTML(song.artist || "Unknown")}</p>
+            <h3>${escapeHTML(song.title || "Unknown")}</h3>
+            <p>${escapeHTML(song.artist || "Unknown")} • ${song.duration_string}</p>
         </div>
         <button class="add-btn" title="Tambah ke antrian">+</button>
       `;
