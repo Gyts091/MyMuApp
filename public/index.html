@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f5f3ff">
   <title>Mymu</title>
   <link rel="manifest" href="/manifest.json">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="/logo.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,12 +16,15 @@
 <!-- BROWSE VIEW -->
 <main class="view active" id="viewBrowse">
   <header>
-    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
       <div>
         <h1>Mymu 👾</h1>
         <p>FREEMAN</p>
       </div>
-      <button id="openFavBtn" class="fav-header-btn">❤️ Favorit</button>
+      <div style="display: flex; gap: 10px;">
+        <button id="themeToggle" class="icon-btn" title="Ganti Tema">🌙</button>
+        <button id="openFavBtn" class="fav-header-btn">❤️ Favorit</button>
+      </div>
     </div>
   </header>
 
@@ -31,25 +34,17 @@
     <button onclick="moodSearch('chill playlist')">🌙 Chill</button>
     <button onclick="moodSearch('indie music')">🎸 Indie</button>
   </div>
-  
-  <!-- BAGIAN REKOMENDASI & RIWAYAT -->
-  <div id="homeFeatures" style="margin-bottom: 20px;">
-    <!-- Sering Diputar -->
-    <div id="recentSection" style="display: none; margin-bottom: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 12px; color: var(--text);">🎧 Sering Lo Dengerin</h2>
-      <div id="recentList" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none;"></div>
-    </div>
-  
-    <!-- Rekomendasi -->
-    <div id="recommendSection" style="display: none;">
-      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 12px; color: var(--text);">✨ Rekomendasi Buat Lo</h2>
-      <div id="recommendList" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none;"></div>
-    </div>
-  </div>
 
   <div class="search-box">
     <input type="text" id="searchInput" placeholder="Cari lagu, artis, atau mood...">
     <button id="searchBtn">Cari</button>
+  </div>
+
+  <div id="homeFeatures" style="margin-bottom: 20px;">
+    <div id="recentSection" style="display: none; margin-bottom: 24px;">
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">🎧 Sering Lo Dengerin</h2>
+      <div id="recentList" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none;"></div>
+    </div>
   </div>
 
   <div id="songs">
@@ -62,14 +57,14 @@
 
 <!-- FAVORITES VIEW -->
 <main class="view" id="viewFavorites">
-  <button class="back-btn" id="backFromFavBtn" aria-label="Kembali">←</button>
+  <button class="back-btn" id="backFromFavBtn">←</button>
   <h1 style="margin-bottom: 20px; font-size: 28px; font-weight: 800;">Lagu Favorit ❤️</h1>
   <div id="favList" style="display: flex; flex-direction: column; gap: 12px;"></div>
 </main>
 
 <!-- PLAYER VIEW -->
 <main class="view view-player" id="viewPlayer">
-  <button class="back-btn" id="backBtn" aria-label="Kembali">←</button>
+  <button class="back-btn" id="backBtn">←</button>
   
   <div class="cover-wrap">
     <img id="coverLg" alt="">
@@ -80,9 +75,14 @@
   <div class="meta-lg">
     <h1 id="titleLg">No song</h1>
     <p id="artistLg">---</p>
-    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
-      <button class="fav-btn" id="favBtnLg" title="Suka lagu ini" style="margin-top: 0;">🤍</button>
-      <button id="openLyricsBtn" class="fav-btn" title="Lihat Lirik" style="margin-top: 0; filter: none; font-size: 22px;">📜</button>
+    
+    <!-- Barisan Tombol Fitur -->
+    <div class="action-row">
+      <button class="fav-btn" id="favBtnLg" title="Favorit">🤍</button>
+      <button class="action-btn" id="shareBtn" title="Bagikan">🔗</button>
+      <button class="action-btn" id="sleepBtn" title="Sleep Timer">⏱️</button>
+      <button class="action-btn" id="openEqBtn" title="Equalizer">🎛️</button>
+      <button class="action-btn" id="openLyricsBtn" title="Lirik">📜</button>
     </div>
   </div>
   
@@ -95,11 +95,11 @@
   </div>
   
   <div class="controls-lg">
-    <button class="ctrl-icon" id="shuffleBtn" title="Shuffle">🔀</button>
-    <button class="ctrl-icon" id="prevBtn" title="Previous">⏮</button>
-    <button class="play-btn-lg" id="playBtnLg" title="Play">▶</button>
-    <button class="ctrl-icon" id="nextBtn" title="Next">⏭</button>
-    <button class="ctrl-icon" id="repeatBtn" title="Repeat">🔁</button>
+    <button class="ctrl-icon" id="shuffleBtn">🔀</button>
+    <button class="ctrl-icon" id="prevBtn">⏮</button>
+    <button class="play-btn-lg" id="playBtnLg">▶</button>
+    <button class="ctrl-icon" id="nextBtn">⏭</button>
+    <button class="ctrl-icon" id="repeatBtn">🔁</button>
   </div>
   
   <div class="volume-row">
@@ -113,6 +113,33 @@
   </div>
 </main>
 
+<!-- EQUALIZER VIEW -->
+<main class="view view-eq" id="viewEq">
+  <button class="back-btn" id="backFromEqBtn">←</button>
+  <h1 style="margin-bottom: 20px; font-size: 28px; font-weight: 800;">Audio Equalizer 🎛️</h1>
+  
+  <div class="eq-presets">
+    <button onclick="setEqPreset('flat')">Flat</button>
+    <button onclick="setEqPreset('pop')">Pop</button>
+    <button onclick="setEqPreset('jazz')">Jazz</button>
+    <button onclick="setEqPreset('rock')">Rock</button>
+    <button onclick="setEqPreset('bass')">Bass Boost</button>
+  </div>
+
+  <div class="eq-sliders">
+    <div class="eq-item">
+      <label>Bass</label>
+      <input type="range" id="bassSlider" min="-15" max="15" value="0" step="1">
+      <span id="bassVal">0 dB</span>
+    </div>
+    <div class="eq-item">
+      <label>Treble</label>
+      <input type="range" id="trebleSlider" min="-15" max="15" value="0" step="1">
+      <span id="trebleVal">0 dB</span>
+    </div>
+  </div>
+</main>
+
 <!-- LYRICS VIEW -->
 <main class="view view-lyrics" id="viewLyrics">
   <div class="lyrics-header">
@@ -123,10 +150,26 @@
       <p id="artistLyrics">---</p>
     </div>
   </div>
-  <div class="lyrics-content" id="lyricsText">
-    Lirik bakal muncul di sini...
-  </div>
+  <div class="lyrics-content" id="lyricsText">Lirik bakal muncul di sini...</div>
 </main>
+
+<!-- SLEEP TIMER MODAL -->
+<div class="modal hidden" id="sleepModal">
+  <div class="modal-content">
+    <h2>Sleep Timer ⏱️</h2>
+    <p style="color: var(--text-dim); margin-bottom: 15px;">Hentikan musik otomatis setelah:</p>
+    <div class="modal-options">
+      <button onclick="setSleepTimer(15)">15 Menit</button>
+      <button onclick="setSleepTimer(30)">30 Menit</button>
+      <button onclick="setSleepTimer(60)">1 Jam</button>
+    </div>
+    <div style="margin-top: 15px; display: flex; gap: 10px;">
+      <input type="number" id="customSleepInput" placeholder="Menit (custom)" style="flex:1; padding:10px; border-radius:10px; border:1px solid #ccc;">
+      <button onclick="setCustomSleep()" style="padding:10px 20px; border-radius:10px; background:var(--purple); color:white; border:none;">Set</button>
+    </div>
+    <button onclick="cancelSleepTimer()" class="btn-cancel">Batalkan Timer</button>
+  </div>
+</div>
 
 <!-- MINI BAR -->
 <div class="mini-bar hidden" id="miniBar">
