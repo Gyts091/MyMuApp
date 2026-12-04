@@ -31,6 +31,21 @@
     <button onclick="moodSearch('chill playlist')">🌙 Chill</button>
     <button onclick="moodSearch('indie music')">🎸 Indie</button>
   </div>
+  
+  <!-- BAGIAN REKOMENDASI & RIWAYAT -->
+  <div id="homeFeatures" style="margin-bottom: 20px;">
+    <!-- Sering Diputar -->
+    <div id="recentSection" style="display: none; margin-bottom: 24px;">
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 12px; color: var(--text);">🎧 Sering Lo Dengerin</h2>
+      <div id="recentList" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none;"></div>
+    </div>
+  
+    <!-- Rekomendasi -->
+    <div id="recommendSection" style="display: none;">
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 12px; color: var(--text);">✨ Rekomendasi Buat Lo</h2>
+      <div id="recommendList" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none;"></div>
+    </div>
+  </div>
 
   <div class="search-box">
     <input type="text" id="searchInput" placeholder="Cari lagu, artis, atau mood...">

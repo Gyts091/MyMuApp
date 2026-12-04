@@ -64,6 +64,7 @@ let isSeeking = false;
 let audioCtx, analyser, sourceNode, dataArray;
 const lyricsCache = {};
 let favorites = JSON.parse(localStorage.getItem("mymu_favs") || "[]");
+let recentPlays = JSON.parse(localStorage.getItem("mymu_history") || "[]");
 
 audio.volume = 1;
 
@@ -211,6 +212,7 @@ async function playSong(index) {
 
   updateQueue();
   updateFavUI(song);
+  trackHistory(song);
   updateMediaSession(song);
   loadLyrics(song.title, song.artist);
 
@@ -622,3 +624,86 @@ if ("serviceWorker" in navigator) {
       .catch((err) => console.log("PWA error:", err));
   });
 }
+
+/* ========== SISTEM REKOMENDASI & RIWAYAT ========== */
+function trackHistory(song) {
+  // Hapus lagu dari history kalau udah ada (biar naik ke paling atas)
+  recentPlays = recentPlays.filter((s) => s.videoId !== song.videoId);
+  
+  // Masukin ke urutan paling depan
+  recentPlays.unshift(song);
+  
+  // Batasi cuma 10 lagu terakhir
+  if (recentPlays.length > 10) recentPlays.pop();
+  
+  // Simpan ke HP user
+  localStorage.setItem("mymu_history", JSON.stringify(recentPlays));
+  
+  // Render ulang tampilannya
+  renderHomeFeatures();
+}
+
+function renderHomeFeatures() {
+  const recentSec = document.getElementById("recentSection");
+  const recentList = document.getElementById("recentList");
+  const recommendSec = document.getElementById("recommendSection");
+  const recommendList = document.getElementById("recommendList");
+
+  // 1. Render "Sering Dengerin"
+  if (recentPlays.length > 0) {
+    recentSec.style.display = "block";
+    recentList.innerHTML = recentPlays.map(song => `
+      <div class="song" onclick="playFromHistory('${song.videoId}')" style="min-width: 140px; max-width: 140px; flex-direction: column; text-align: center; padding: 10px;">
+        <img src="${escapeHTML(safeUrl(song.thumbnail) || "")}" style="width: 100px; height: 100px; border-radius: 12px; object-fit: cover; margin-bottom: 8px;">
+        <h4 style="font-size: 13px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;">${escapeHTML(song.title)}</h4>
+        <p style="font-size: 11px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;">${escapeHTML(song.artist)}</p>
+      </div>
+    `).join("");
+
+    // 2. Render "Rekomendasi" berdasarkan lagu terakhir
+    const lastSong = recentPlays[0];
+    recommendSec.style.display = "block";
+    
+    // Kita bikin tombol dummy (karena beneran nyari lagu butuh request ke backend)
+    // Jadi kita arahin user buat nyari lagu serupa
+    recommendList.innerHTML = `
+      <div class="moods" style="margin-top:0;">
+        <button onclick="moodSearch('${escapeHTML(lastSong.artist)} mix')" style="background: var(--purple); color: white; border: none;">
+          🔥 Lebih banyak dari ${escapeHTML(lastSong.artist.split(' ')[0])}
+        </button>
+        <button onclick="moodSearch('${escapeHTML(lastSong.title)} similar')">
+          ✨ Mirip ${escapeHTML(lastSong.title.substring(0, 10))}...
+        </button>
+        <button onclick="moodSearch('lagu viral tiktok')">
+          🎵 Viral TikTok
+        </button>
+      </div>
+    `;
+  } else {
+    recentSec.style.display = "none";
+    recommendSec.style.display = "none";
+  }
+}
+
+// Fungsi buat muter lagu dari riwayat
+window.playFromHistory = (videoId) => {
+  const song = recentPlays.find(s => s.videoId === videoId);
+  if (!song) return;
+  
+  const idx = queue.findIndex((s) => s.videoId === song.videoId);
+  if (idx >= 0) { 
+    playSong(idx); 
+    showView("player"); 
+    return; 
+  }
+  
+  queue.push(song);
+  updateQueue();
+  playSong(queue.length - 1);
+  showView("player");
+};
+
+// Panggil fungsi ini pas web pertama kali dibuka
+document.addEventListener("DOMContentLoaded", () => {
+  renderHomeFeatures();
+});
