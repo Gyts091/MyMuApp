@@ -138,32 +138,30 @@ searchInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch
 async function doSearch() {
   const q = searchInput.value.trim();
   if (!q) return;
-
   if (searchAbort) searchAbort.abort();
   searchAbort = new AbortController();
-
   songsDiv.innerHTML = `<div class="empty"><span class="empty-emoji">🔍</span>Mencari "${escapeHTML(q)}"...</div>`;
 
   try {
     const res = await fetch(`/search?q=${encodeURIComponent(q)}`, { signal: searchAbort.signal });
-    if (!res.ok) throw new Error(`Search gagal (${res.status})`);
+    if (!res.ok) throw new Error(`Search gagal`);
 
     const songs = await res.json();
     songsDiv.innerHTML = "";
-
     if (!Array.isArray(songs) || songs.length === 0) {
-      songsDiv.innerHTML = `<div class="empty"><span class="empty-emoji">👻</span>Nggak ada hasil buat "${escapeHTML(q)}"</div>`;
+      songsDiv.innerHTML = `<div class="empty"><span class="empty-emoji">👻</span>Nggak ada hasil.</div>`;
       return;
     }
 
     songs.forEach((song) => {
       const div = document.createElement("div");
       div.className = "song";
+      // Tambahin label durasi
       div.innerHTML = `
         <img src="${escapeHTML(safeUrl(song.thumbnail) || "")}" alt="" loading="lazy">
         <div class="meta">
-            <h3>${escapeHTML(song.title || "Unknown")}</h3>
-            <p>${escapeHTML(song.artist || "Unknown")} • ${song.duration_string}</p>
+          <h3>${escapeHTML(song.title || "Unknown")}</h3>
+          <p>${escapeHTML(song.artist || "Unknown")} • ${song.duration_string}</p>
         </div>
         <button class="add-btn" title="Tambah ke antrian">+</button>
       `;
@@ -184,7 +182,6 @@ async function doSearch() {
         updateQueue();
         toast(`+ ${song.title}`);
       };
-
       songsDiv.appendChild(div);
     });
   } catch (err) {
@@ -193,7 +190,6 @@ async function doSearch() {
   }
 }
 
-/* ========== PLAYER CORE ========== */
 async function playSong(index) {
   if (index < 0 || index >= queue.length) return;
   currentIndex = index;
@@ -221,11 +217,23 @@ async function playSong(index) {
   try {
     await audio.play();
     setPlayIcons(true);
-  } catch {
+  } catch (err) {
+    console.error("Play error:", err);
     setPlayIcons(false);
-    toast("Gagal memutar lagu");
+    toast("Klik play manual");
   }
 }
+
+// GANTI event 'ended' jadi kayak gini (Paksa Next)
+audio.addEventListener("ended", () => {
+  if (queue.length === 0) return;
+  // Kalau ada lagu selanjutnya, paksa putar
+  if (currentIndex < queue.length - 1) {
+    playSong(currentIndex + 1);
+  } else if (repeatMode === 1) {
+    playSong(0);
+  }
+});
 
 function setPlayIcons(playing) {
   playBtnLg.innerText = playing ? "⏸" : "▶";
@@ -484,27 +492,34 @@ function renderFavorites() {
 /* ========== LIRIK ========== */
 async function loadLyrics(title, artist) {
   lyricsText.innerHTML = `<div class="lyrics-loading">Mencari lirik... 🔍</div>`;
-  
   if (currentIndex >= 0) coverLyrics.src = safeUrl(queue[currentIndex].thumbnail) || "";
 
-  const key = `${artist}::${title}`.toLowerCase();
-  if (lyricsCache[key]) return (lyricsText.innerHTML = lyricsCache[key]);
+  const query = encodeURIComponent(`${artist} ${title} lyrics`);
+  const googleLink = `https://www.google.com/search?q=${query}`;
 
-  const cleanTitle = title.replace(/\(.*?\)|\[.*?\]|official video|lyric video|audio/gi, '').trim();
-
+  // Langsung aja tembak API LRCLIB (yang paling gampang)
   try {
-    const res = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(artist)}/${encodeURIComponent(cleanTitle)}`);
-    const data = await res.json();
+    const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(title)}`, {
+      headers: { "User-Agent": "MymuApp v1.0" }
+    });
     
-    if (data.lyrics) {
-      const html = escapeHTML(data.lyrics).replace(/\n/g, "<br>");
-      lyricsCache[key] = html;
-      lyricsText.innerHTML = html;
-    } else {
-      lyricsText.innerHTML = `<div class="lyrics-loading">Lirik tidak ditemukan 👻<br><span style="font-size:14px; font-weight:normal; margin-top:10px; display:block">Mungkin ini lagu instrumental atau API-nya lagi ngambek.</span></div>`;
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.length > 0 && data[0].plainLyrics) {
+        return (lyricsText.innerHTML = escapeHTML(data[0].plainLyrics).replace(/\n/g, "<br>"));
+      }
     }
-  } catch {
-    lyricsText.innerHTML = `<div class="lyrics-loading">Gagal memuat lirik 😵<br><span style="font-size:14px; font-weight:normal; margin-top:10px; display:block">Cek koneksi internet lo.</span></div>`;
+    
+    // Kalau gagal, tampilkan tombol Google
+    throw new Error("Not found");
+  } catch (err) {
+    lyricsText.innerHTML = `
+      <div class="lyrics-loading">
+        Lirik tidak tersedia di API publik 👻<br>
+        <a href="${googleLink}" target="_blank" style="display:inline-block; margin-top:15px; padding:10px 20px; background:var(--purple); color:white; border-radius:10px; text-decoration:none; font-weight:bold;">
+          Cari Lirik di Google
+        </a>
+      </div>`;
   }
 }
 
